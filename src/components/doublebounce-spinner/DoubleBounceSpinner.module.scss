@@ -1,0 +1,40 @@
+.spinner {
+  position: relative;
+  display: inline-block;
+  width: var(--spinner-size, 40px);
+  height: var(--spinner-size, 40px);
+  opacity: 1;
+  transition: opacity 150ms ease; // Плавное появление и исчезновение
+}
+
+.bounce1,
+.bounce2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--spinner-color, #8798ad);
+  opacity: 0.6;
+  animation: doubleBounce 2s infinite ease-in-out;
+}
+
+.bounce2 {
+  animation-delay: -1s;
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes doubleBounce {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1);
+  }
+}

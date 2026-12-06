@@ -1,0 +1,16 @@
+// _form-tokens.scss
+$input-height: 38px;
+$input-radius: 4px;
+$input-padding-x: 10px;
+
+$input-bg: hsl(0, 0%, 100%);
+$input-bg-disabled: hsl(0, 0%, 95%);
+
+$input-text: hsl(0, 0%, 20%);
+$input-placeholder: hsl(0, 0%, 50%);
+$input-text-disabled: hsl(0, 0%, 60%);
+
+$input-border: hsl(0, 0%, 80%);       // #cccccc
+$input-border-hover: hsl(0, 0%, 70%); // #b3b3b3
+$input-border-focus: #2684ff;         // Фирменный синий react-select
+$input-border-disabled: hsl(0, 0%, 90%);

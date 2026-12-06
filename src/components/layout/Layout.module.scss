@@ -1,0 +1,28 @@
+@import url('https://googleapis.com');
+
+$font-mono: 'JetBrains Mono', monospace;
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; // Каркас занимает минимум весь экран по высоте
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;          // Занимает всё свободное место, толкая footer в самый низ
+  min-height: 0;
+  display: flex;    // Позволяет .homeGrid внутри растянуться на 100% высоты
+  flex-direction: column;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: $font-mono;
+}

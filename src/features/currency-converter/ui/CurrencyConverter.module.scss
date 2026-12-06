@@ -1,0 +1,116 @@
+@use '../../../pages/form-tokens' as *;
+
+$font-mono: 'JetBrains Mono', monospace;
+
+div.currencyValueBlock {
+
+  background-color: rgba(0,0,0,0.4);
+  box-shadow: 0 3px 6px rgba(255,255,255,0.03);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #2e2e2e;
+  padding: 1rem;
+  height: 60%;
+  width: 100%;
+  font-family: $font-mono;
+  color: white;
+
+  >.customSelectsBlock {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+
+    .customSelect{
+      width: 350px;
+      
+      :global {
+        // 1. Все пункты списка (обычный, при наведении, выбранный)
+        .rs__menu .rs__option {
+          color: #000000 !important;
+
+          &.rs__option--is-focused {
+            background-color: #f0f0f0 !important; // Светло-серый фон при наведении
+            color: #000000 !important;
+          }
+
+          &.rs__option--is-selected {
+            background-color: #e0ecff !important; // Светло-голубой фон для выбранного (вместо темно-синего)
+            color: #000000 !important;
+          }
+        }
+
+        // 2. Выбранное значение в закрытом поле
+        .rs__control .rs__single-value {
+          color: #000000 !important;
+        }
+
+        // 3. Текст при вводе поиска
+        .rs__control .rs__input-container {
+          color: #000000 !important;
+        }
+      }
+    }
+  }
+
+  >button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 0.6em 1.2em;
+      font-size: 1em;
+      font-weight: 500;
+      font-family: inherit;
+      background-color: #1a1a1a;
+      cursor: pointer;
+      transition: border-color 0.25s;
+      width: 100%;
+      gap: 8px; // Автоматический отступ между спиннером и текстом
+
+      &:hover{
+        border-color: #646cff;
+      }
+      &:focus,
+      button:focus-visible {
+        outline: 4px auto -webkit-focus-ring-color;
+      }
+  }
+
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: $input-height;
+  padding: 2px $input-padding-x;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+  color: $input-text;
+  background-color: $input-bg;
+  border: 1px solid $input-border;
+  border-radius: $input-radius;
+  outline: none;
+  transition: border-color 100ms ease, box-shadow 100ms ease;
+
+  &::placeholder {
+    color: $input-placeholder;
+  }
+
+  &:hover:not(:focus):not(:disabled) {
+    border-color: $input-border-hover;
+  }
+
+  &:focus {
+    border-color: $input-border-focus;
+    box-shadow: 0 0 0 1px $input-border-focus;
+  }
+
+  &:disabled {
+    background-color: $input-bg-disabled;
+    border-color: $input-border-disabled;
+    color: $input-text-disabled;
+    cursor: not-allowed;
+  }
+}

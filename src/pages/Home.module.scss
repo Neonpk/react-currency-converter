@@ -1,0 +1,29 @@
+@use 'form-tokens' as *;
+
+@import url('https://googleapis.com');
+
+$font-mono: 'JetBrains Mono', monospace;
+
+.homeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr);
+  align-items: center;
+  min-height: 100dvh; // 100% экрана без скролла, но вырастет при переполнении
+  padding: 2rem;
+  gap: 2rem;
+
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+}
+
+.chartColumn {
+    background-color: rgba(0,0,0, 0.4);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 6px rgba(255,255,255,0.03);
+    width: 100%;
+    height: 60%;
+}

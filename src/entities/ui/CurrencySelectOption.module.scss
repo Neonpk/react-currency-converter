@@ -1,0 +1,16 @@
+.currencySelectOption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    img {
+        flex-shrink: 0;
+        object-fit: cover;
+        border-radius: 2px;
+    }
+
+    label,
+    span {
+        color: inherit;
+    }
+}
