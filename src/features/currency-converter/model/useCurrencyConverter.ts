@@ -1,25 +1,28 @@
-import { useEffect, useState } from 'react';
 import type { SingleValue } from 'react-select';
-import { CURRENCIES, type CurrencyCode, type CurrencyOptionType, type CurrencyRate } from '../../../entities/models/types';
-import { CURRENCY_OPTIONS } from '../../../entities/models/currencyOptions';
 import { cbrService } from '../../../services/cbr-api.serivce';
+import { useQuery } from '@tanstack/react-query';
+import { CURRENCIES, type CurrencyOptionType } from '../../../entities/models/types';
+import { useState } from 'react';
 
-export function useCurrencyConverter() {
-  const [fromCurrency, setFromCurrency] = useState<SingleValue<CurrencyOptionType>>(CURRENCY_OPTIONS[0]);
-  const [toCurrency, setToCurrency] = useState<SingleValue<CurrencyOptionType>>(CURRENCY_OPTIONS[1]); // Сразу RUB для удобства
+type UseCurrencyConverterProps = {
+  fromCurrency: SingleValue<CurrencyOptionType>;
+  toCurrency: SingleValue<CurrencyOptionType>;
+};
+
+export function useCurrencyConverter({ fromCurrency, toCurrency }: UseCurrencyConverterProps) {
+  
   const [amount, setAmount] = useState<string>(''); // Лучше строкой, чтобы не мешал 0 при вводе
   const [isConverting, setIsConverting] = useState<boolean>(false);
-
-  const [rates, setRates] = useState<Record<CurrencyCode, CurrencyRate> | null>(null);
-  const [isRatesLoading, setIsRatesLoading] = useState<boolean>(true);
   const [resultText, setResultText] = useState<string>('');
 
-  useEffect(() => {
-    cbrService
-      .getDailyRates()
-      .then((data) => setRates(data.rates))
-      .finally(() => setIsRatesLoading(false));
-  }, []);
+  const ratesQuery = useQuery({
+    queryKey: ['dailyRates'],
+    queryFn: () => cbrService.getDailyRates(),
+    staleTime: 1000 * 60 * 60,
+    select: (data) => data.rates,
+  });
+
+  const rates = ratesQuery.data;
 
   const handleConvert = () => {
     if (!rates || !fromCurrency || !toCurrency) return;
@@ -40,14 +43,10 @@ export function useCurrencyConverter() {
   };
 
   return {
-    fromCurrency,
-    setFromCurrency,
-    toCurrency,
-    setToCurrency,
+    ratesQuery,
     amount,
     setAmount,
     isConverting,
-    isRatesLoading,
     resultText,
     handleConvert,
     canConvert: Boolean(rates && fromCurrency && toCurrency && !isConverting),

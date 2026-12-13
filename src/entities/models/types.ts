@@ -11,13 +11,19 @@ export interface CurrencyRate {
   unitRate: number; // Цена за 1 единицу (value / nominal)
 }
 
+export interface CurrencyHistoryPoint {
+  date: string;
+  rate: number;
+  isOfficialUpdate: boolean; // true — курс обновился, false — выходной (взят прошлый)
+}
+
 export interface CbrDailyResponse {
   date: string;
   rates: Record<CurrencyCode, CurrencyRate>;
 }
 
 export const CURRENCIES = {
-    RUB: {
+  RUB: {
     code: 'RUB',
     cbrId: 'R00000', // Условный ID для базовой валюты
     symbol: '₽',
@@ -39,6 +45,8 @@ export const CURRENCIES = {
 
 // Строгий тип кода валюты: 'RUB' | 'USD' | 'EUR' | 'CNY'
 export type CurrencyCode = keyof typeof CURRENCIES;
+
+export type CurrencyCbrId = keyof typeof CURRENCIES;
 
 // Тип объекта метаданных одной валюты
 export type CurrencyMeta = (typeof CURRENCIES)[CurrencyCode];

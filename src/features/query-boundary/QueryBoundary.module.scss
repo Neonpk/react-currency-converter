@@ -1,0 +1,15 @@
+.stateBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 200px; // Чтобы блок не схлопывался, если у родителя нет фиксированной высоты
+  text-align: center;
+  padding: 1rem;
+}
+
+.error {
+  color: #ef4444;
+}
