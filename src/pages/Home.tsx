@@ -7,6 +7,7 @@ import type { CurrencyOptionType } from '../entities/models/types';
 import { CURRENCY_OPTIONS } from '../entities/models/currencyOptions';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { DraggableGrid } from '../components/dragable-grid/DragableGrid';
 
 export function Home() {
 
@@ -17,8 +18,8 @@ export function Home() {
     const fromCode = fromCurrency?.value ?? CURRENCY_OPTIONS[0].value;
     const toCode = toCurrency?.value ?? CURRENCY_OPTIONS[1].value;
 
-    return <div className={styles.homeGrid}>
-        <div className={styles.chartColumn}>
+    return <DraggableGrid storageKey="dashboard_columns_order" className={styles.homeGrid}>
+        <div key="chart" className={styles.chartColumn}>
             <ParentSize>
                 {({ width, height }) => (
                     // Здесь width и height — это уже готовые числа (например, 920 и 600)
@@ -42,10 +43,11 @@ export function Home() {
             </ParentSize>
         </div>
             <CurrencyConverter 
+                key="converter"
                 fromCurrency={fromCurrency}
                 setFromCurrency={setFromCurrency}
                 toCurrency={toCurrency}
                 setToCurrency={setToCurrency}
             />
-        </div>
+        </DraggableGrid>
 }
