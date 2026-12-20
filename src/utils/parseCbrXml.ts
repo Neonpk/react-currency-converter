@@ -56,3 +56,24 @@ export function parseCbrDailyXml(xmlString: string) {
 
     return { date, rates };
 }
+
+export function parseCbrDynamicXml(xmlString: string) {
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlString, 'text/xml');
+    const records = Array.from(doc.querySelectorAll('Record'));
+
+    const ratesByDate: Record<string, number> = {};
+
+    for(const record of records) {
+        const date = record.getAttribute('Date');
+        const nominal = Number(record.querySelector('Nominal')?.textContent || 1);
+        const rawValue = record.querySelector('Value')?.textContent?.replace(',', '.');
+
+        if (date && rawValue) {
+            ratesByDate[date] = Number(rawValue) / nominal;
+        }
+    }
+
+    return ratesByDate;
+}

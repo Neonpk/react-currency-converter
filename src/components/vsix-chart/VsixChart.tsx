@@ -7,21 +7,18 @@ import { withTooltip, Tooltip, TooltipWithBounds, defaultStyles } from '@visx/to
 import type { WithTooltipProvidedProps } from '@visx/tooltip';
 import { localPoint } from '@visx/event';
 import { LinearGradient } from '@visx/gradient';
-import { max, extent, bisector } from '@visx/vendor/d3-array';
+import { max, extent, bisector, min } from '@visx/vendor/d3-array';
 import { timeFormat } from '@visx/vendor/d3-time-format';
 import type { ChartPoint } from './ChartPoint';
+import { cbrService } from '../../services/cbr-api.serivce';
+import { CURRENCIES, type CurrencyCode } from '../../entities/models/types';
+import { QueryBoundary } from '../../features/query-boundary/QueryBoundary';
+import { useQueries } from '@tanstack/react-query';
 
 type TooltipData = ChartPoint;
 
-const currencyType = '$';
+const EMPTY_STOCK: ChartPoint[] = [];
 
-const stock: ChartPoint[] = [
-  { date: '2026-11-01', value: 120 },
-  { date: '2026-11-05', value: 340 },
-  { date: '2026-11-10', value: 210 },
-  { date: '2026-11-15', value: 580 },
-  { date: '2026-11-20', value: 490 },
-];
 
 export const background = '#852d4e';
 export const background2 = '#7c3902';
@@ -38,13 +35,21 @@ const tooltipStyles = {
 const formatDate = timeFormat("%b %d, '%y");
 
 // accessors
-const getDate = (d: ChartPoint) => new Date(d.date);
+
+const getDate = (d: ChartPoint) => {
+  const [day, month, year] = d.date.split('.');
+  return new Date(Number(year), Number(month) - 1, Number(day));
+};
+
 const getStockValue = (d: ChartPoint) => d.value;
-const bisectDate = bisector<ChartPoint, Date>((d) => new Date(d.date)).left;
+
+const bisectDate = bisector<ChartPoint, Date>((d) => getDate(d)).left;
 
 export type AreaProps = {
   width: number;
   height: number;
+  fromCurrency: CurrencyCode; // Валюта ИЗ первого SelectCustom
+  toCurrency: CurrencyCode;   // Валюта ИЗ второго SelectCustom
   margin?: { top: number; right: number; bottom: number; left: number };
 };
 
@@ -52,6 +57,8 @@ export default withTooltip<AreaProps, TooltipData>(
   ({
     width,
     height,
+    fromCurrency,
+    toCurrency,
     margin = { top: 0, right: 0, bottom: 0, left: 0 },
     showTooltip,
     hideTooltip,
@@ -59,7 +66,47 @@ export default withTooltip<AreaProps, TooltipData>(
     tooltipTop = 0,
     tooltipLeft = 0,
   }: AreaProps & WithTooltipProvidedProps<TooltipData>) => {
-    if (width < 10) return null;
+
+    const combinedQuery = useQueries({
+      queries: [
+        {
+          queryKey: ['currencyHistory', fromCurrency, 30],
+          queryFn: () => cbrService.getCurrencyHistory(fromCurrency, 30),
+          staleTime: 1000 * 60 * 60
+        },
+        {
+          queryKey: ['currencyHistory', toCurrency, 30],
+          queryFn: () => cbrService.getCurrencyHistory(toCurrency, 30),
+          staleTime: 1000 * 60 * 60,
+        }
+      ],
+      combine: (results) => {
+        const [fromRes, toRes] = results;
+        return {
+          fromData: fromRes.data,
+          toData: toRes.data,
+          isLoading: results.some((r) => r.isLoading),
+          isError: results.some((r) => r.isError),
+          error: results.find((r) => r.error)?.error ?? null,
+        };
+      },
+    });
+
+    const stock: ChartPoint[] = useMemo(() => {
+
+      if (!combinedQuery.fromData || !combinedQuery.toData) return EMPTY_STOCK;
+
+      const toRatesMap = new Map(combinedQuery.toData.map((item) => [item.date, item.rate]));
+
+      return combinedQuery.fromData.map((fromItem) => {
+          const toRate = toRatesMap.get(fromItem.date) || 1;
+          return {
+            date: fromItem.date,
+            value: Number((fromItem.rate / toRate).toFixed(4)),
+          }
+        }).sort((a,b) => getDate(a).getTime() - getDate(b).getTime());;
+
+    }, [combinedQuery.fromData, combinedQuery.toData]);
 
     // bounds
     const innerWidth = width - margin.left - margin.right;
@@ -72,17 +119,19 @@ export default withTooltip<AreaProps, TooltipData>(
           range: [margin.left, innerWidth + margin.left],
           domain: extent(stock, getDate) as [Date, Date],
         }),
-      [innerWidth, margin.left],
+      [innerWidth, margin.left, stock],
     );
     const stockValueScale = useMemo(
-      () =>
-        scaleLinear({
+      () => {
+        const minVal = min(stock, getStockValue) ?? 0;
+        const maxVal = max(stock, getStockValue) ?? 0;
+        const padding = (maxVal - minVal) * 0.15 || 1; // 15% отступа сверху и снизу (или 1 руб., если курс не менялся)
+        return scaleLinear({
           range: [innerHeight + margin.top, margin.top],
-          domain: [0, (max(stock, getStockValue) || 0) + innerHeight / 3],
+          domain: [minVal - padding, maxVal + padding],
           nice: true,
-        }),
-      [margin.top, innerHeight],
-    );
+        });
+      }, [margin.top, innerHeight, stock]);
 
     // tooltip handler
     const handleTooltip = useCallback(
@@ -102,10 +151,15 @@ export default withTooltip<AreaProps, TooltipData>(
           tooltipTop: stockValueScale(getStockValue(d)),
         });
       },
-      [showTooltip, stockValueScale, dateScale],
+      [showTooltip, stockValueScale, dateScale, stock],
     );
 
+
+    if (width < 10) return null;
+
     return (
+      <QueryBoundary query={combinedQuery}>
+        {stock.length > 0 && (
       <div>
         <svg width={width} height={height}>
           <rect
@@ -199,7 +253,7 @@ export default withTooltip<AreaProps, TooltipData>(
               left={tooltipLeft + 12}
               style={tooltipStyles}
             >
-              {`${getStockValue(tooltipData)}${currencyType}`}
+              {`${getStockValue(tooltipData)} ${CURRENCIES[toCurrency].symbol}`}
             </TooltipWithBounds>
             <Tooltip
               top={innerHeight + margin.top - 14}
@@ -216,6 +270,8 @@ export default withTooltip<AreaProps, TooltipData>(
           </div>
         )}
       </div>
+        )}
+      </QueryBoundary>
     );
   },
 );
